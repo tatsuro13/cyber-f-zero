@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#efece3" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff5319' d='M0 0H40V40H0z'/%3E%3Cpath d='M2 32 10 8H18L23 20 27 8H36L28 32H20L15 20 11 32Z'/%3E%3C/svg%3E"
+    />
+    <title>NEON RUSH ｜ 香港極速</title>
+  </head>
+  <body data-mode="home">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      style="position: absolute; width: 0; height: 0"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 5.5Q25 12 19 18.5" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 24 24">
+          <path d="M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15" />
+        </symbol>
+        <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15" /></symbol>
+        <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4V9H3M21 9H15V4M15 20V15H21M3 15H9V20" /></symbol>
+        <symbol id="car" viewBox="0 0 24 24">
+          <path d="M5 10 7 5H17L19 10 22 12V18H19V16H5V18H2V12ZM5 10H19M4.5 13H8M16 13H19.5M2 8H4M20 8H22" />
+        </symbol>
+        <symbol id="pad" viewBox="0 0 24 24">
+          <path
+            d="M9 6Q12 7 15 6C20 4 21 8 22.4 15Q23.4 22 18.6 18L15.7 15.3H8.3L5.4 18Q.6 22 1.6 15C3 8 4 4 9 6Z"
+          />
+          <path d="M5.2 10.8H9.2M7.2 8.8V12.8M15 11.7H15.2M18 9.6H18.2" />
+        </symbol>
+        <symbol id="cup" viewBox="0 0 24 24">
+          <path d="M6 4H18Q18 16 12 16Q6 16 6 4ZM6 6H2Q2 13 8 13M18 6H22Q22 13 16 13M12 16V20M8 21H16" />
+        </symbol>
+        <symbol id="left" viewBox="0 0 24 24"><path d="M15 5 8 12 15 19" /></symbol>
+        <symbol id="right" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19" /></symbol>
+
+        <symbol id="forward" viewBox="0 0 32 24">
+          <path d="M1 12H30M20 2L30 12 20 22" />
+        </symbol>
+        <symbol id="register" viewBox="0 0 24 24"><path d="M12 0V24M0 12H24" /></symbol>
+        <symbol id="monogram" viewBox="0 0 96 40">
+          <path
+            d="M0 40 13 0H26L34 19 40 0H54L41 40H28L20 21 14 40ZM45 40 58 0H81Q98 0 94 14 92 22 83 25L89 40H73L67 23 75 17Q81 17 81 12 81 10 78 10H69L59 40Z"
+          />
+        </symbol>
+        <symbol id="wordmark" viewBox="0 0 512 232">
+          <g fill-rule="evenodd">
+            <path
+              id="quote"
+              d="M0 26Q0 3 23 1V12Q13 14 14 23H24V48H0ZM31 26Q31 3 54 1V12Q44 14 45 23H55V48H31Z"
+            />
+            <path id="letter-n" d="M62 2H95L137 62V2H168V112H135L93 52V112H62Z" />
+            <path d="M175 2H266V28H208V44H261V68H208V86H267V112H175Z" />
+            <path
+              d="M329 0C365 0 387 23 387 57S365 114 329 114 271 91 271 57 293 0 329 0ZM329 27C314 27 305 38 305 57S314 87 329 87 353 76 353 57 344 27 329 27Z"
+            />
+            <use href="#letter-n" x="331" />
+            <path
+              d="M0 120H63C92 120 105 132 105 151Q105 171 87 178Q101 181 103 201L107 230H72L69 206Q68 190 52 190H34V230H0ZM34 145V166H57Q71 166 71 155Q71 145 57 145Z"
+            />
+            <path
+              d="M112 120H146V183Q146 205 166 205Q186 205 186 183V120H220V184Q220 232 166 232Q112 232 112 184Z"
+            />
+            <path
+              d="M226 194H259Q260 208 281 208Q298 208 298 199Q298 192 277 188C239 181 228 174 228 154C228 132 246 118 278 118C309 118 328 131 329 155H296Q295 142 277 142Q261 142 261 151Q261 157 282 161C322 169 332 177 332 197Q332 232 280 232Q228 232 226 194Z"
+            />
+            <path d="M338 120H372V160H411V120H445V230H411V187H372V230H338Z" />
+            <use href="#quote" transform="translate(508 168) rotate(180)" />
+          </g>
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19" /></symbol>
+        <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4" /></symbol>
+      </defs>
+    </svg>
+    <main>
+      <div id="backdrop"></div>
+      <div id="scenery" aria-hidden="true">
+        <div class="panorama" data-art="0"></div>
+        <div class="panorama" data-art="1"></div>
+        <div class="panorama" data-art="2"></div>
+        <div class="panorama" data-art="3"></div>
+      </div>
+      <canvas id="scene" aria-label="反重力レーシングゲーム"></canvas>
+      <canvas id="fx" aria-hidden="true"></canvas>
+      <div class="shade"></div>
+      <section id="home" aria-label="メインメニュー">
+        <div class="sheet main-menu">
+          <header class="brand">
+            <svg viewBox="0 0 96 40" aria-hidden="true"><use href="#monogram" /></svg>
+            <span>ANTI-GRAVITY<br />RACING SERIES</span>
+            <span class="place"><b id="location">HONG KONG</b><br />2099</span>
+          </header>
+          <div class="menu-body">
+            <h1 aria-label="NEON RUSH 香港極速">
+              <svg viewBox="0 0 512 232" class="logo" aria-hidden="true"><use href="#wordmark" /></svg>
+              <span class="ticket" id="tagline">香港極速</span>
+            </h1>
+            <div class="actions">
+              <button id="start" class="primary">
+                レース開始 <span class="keyhint">ENTER ↵</span
+                ><svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+              </button>
+              <button id="garageButton" class="outline">
+                <svg class="icon"><use href="#car" /></svg>ガレージ<span class="meta" id="activeCar"></span
+                ><svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+              </button>
+              <button id="helpButton" class="outline">
+                <svg class="icon"><use href="#pad" /></svg>操作方法<span class="meta">HOW TO PLAY</span
+                ><svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="best">
+            <span>BEST TIME<strong id="record"></strong></span><i class="barcode" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="crop" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#register" /></svg
+          ><svg class="icon" aria-hidden="true"><use href="#register" /></svg>
+        </div>
+        <div class="tracks">
+          <button class="track-info" id="courseButton" aria-live="polite" aria-keyshortcuts="C">
+            <span id="postcard"><canvas id="preview" width="240" height="148"></canvas></span>
+            <span>
+              <small>コース選択 <b id="number"></b><em id="courseTotal"></em></small>
+              <strong id="course"></strong>
+            </span>
+            <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+          </button>
+          <button class="square step" id="prevTrack" aria-label="前のコース">
+            <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+          </button>
+          <button class="square step" id="nextTrack" aria-label="次のコース">
+            <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+          </button>
+        </div>
+      </section>
+      <section id="courses" aria-labelledby="pickerTitle" hidden>
+        <div class="sheet briefing">
+          <header class="picker-heading">
+            <button class="square" id="courseBack" aria-label="タイトルに戻る">
+              <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+            </button>
+            <h2 id="pickerTitle">COURSE SELECT</h2>
+            <span>コース選択</span>
+          </header>
+          <div class="briefing-body">
+            <div id="courseDetails" aria-live="polite" aria-atomic="true">
+              <div class="course-tag"><b id="courseId"></b><span id="district"></span></div>
+              <h3 id="courseName"></h3>
+            </div>
+            <div class="diagram" aria-hidden="true">
+              <canvas id="layout" width="860" height="410"></canvas>
+              <canvas id="trace" width="860" height="410"></canvas>
+            </div>
+            <dl class="facts">
+              <div>
+                <dt>1周の距離</dt>
+                <dd><span id="km"></span> <small>KM</small></dd>
+              </div>
+              <div>
+                <dt>高低差</dt>
+                <dd><span id="elevation"></span> <small>M</small></dd>
+              </div>
+              <div>
+                <dt>難易度</dt>
+                <dd id="difficulty"><i></i><i></i><i></i></dd>
+              </div>
+            </dl>
+          </div>
+          <div class="launch">
+            <div class="course-best">BEST TIME <strong id="courseRecord"></strong></div>
+            <button id="courseStart" class="primary">
+              レース開始 <span class="keyhint">ENTER ↵</span
+              ><svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="crop" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#register" /></svg
+          ><svg class="icon" aria-hidden="true"><use href="#register" /></svg>
+        </div>
+        <div class="course-dock">
+          <div class="reel" role="group" aria-label="コース一覧">
+            <button class="square step" id="showPrev" aria-label="前のコース">
+              <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+            </button>
+            <div id="choices"></div>
+            <button class="square step" id="showNext" aria-label="次のコース">
+              <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="hud" hidden>
+        <div class="position">
+          <small>POSITION</small>
+          <div>
+            <b id="rank"></b><em> / <span id="fieldSize"></span></em>
+          </div>
+        </div>
+        <div class="clock">
+          <small>LAP <b id="lap"></b> / 3</small><strong id="timer"></strong>
+        </div>
+        <canvas id="map" width="400" height="250"></canvas>
+        <div class="dash">
+          <div><b id="speed"></b><small>KM/H</small></div>
+          <div class="bar"><i id="energy"></i></div>
+          <span>BOOST</span><span id="charge"></span>
+        </div>
+        <div id="toast" role="status"></div>
+        <div id="count"></div>
+        <div id="touch">
+          <button data-key="ArrowLeft" aria-label="左">
+            <svg class="icon"><use href="#left" /></svg>
+          </button>
+          <button data-key="ArrowRight" aria-label="右">
+            <svg class="icon"><use href="#right" /></svg>
+          </button>
+          <button data-key="ArrowDown">BRAKE</button><button data-key="Space">BOOST</button>
+        </div>
+      </section>
+      <section id="ceremony" hidden aria-label="ゴール">
+        <div id="flashLight" aria-hidden="true"></div>
+        <div id="finishBanner" aria-hidden="true">
+          <div class="speedFlag">
+            <svg viewBox="0 0 555 112" fill="currentColor">
+              <g transform="translate(30 5) skewX(-15)">
+                <path
+                  d="M0 102V0H93V23H30V43H81V64H30V102Z M100 0H130V102H100Z M142 102V0H173L211 53V0H239V102H210L170 48V102Z M251 0H281V102H251Z M297 102V79H358V63H312L293 45V18L312 0H387V23H323V39H370L388 56V84L370 102Z M400 0H430V39H468V0H498V102H468V63H430V102H400Z"
+                />
+              </g>
+            </svg>
+          </div>
+          <div class="finishStripe"><b id="placeFlash"></b><span id="timeFlash"></span></div>
+        </div>
+        <button id="skipFinish">
+          スキップ <svg class="icon"><use href="#right" /></svg>
+        </button>
+        <div id="result" class="sheet" hidden>
+          <div class="placing">
+            <div class="raceName"><i></i><span id="resultCourse"></span><span id="resultCraft"></span></div>
+            <h2>
+              <strong id="resultRank"></strong><sup id="ordinal"></sup>
+              <span class="ticket" id="finishHeading"></span>
+            </h2>
+          </div>
+          <div class="splits">
+            <div class="timeLabel">
+              RACE TIME
+              <span id="newRecord"
+                ><svg class="icon"><use href="#cup" /></svg> NEW RECORD</span
+              >
+            </div>
+            <strong id="finalTime"></strong>
+            <div id="lapTimes"></div>
+          </div>
+        </div>
+        <button id="replayFinish" class="outline" hidden>
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10" /></svg>
+          ゴールをもう一度
+        </button>
+      </section>
+      <section id="garage" hidden>
+        <div class="sheet garage-sheet">
+          <header class="picker-heading">
+            <button class="square" id="back" aria-label="タイトルに戻る">
+              <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+            </button>
+            <h2>GARAGE</h2>
+            <span>マシン選択</span>
+          </header>
+          <div class="specs">
+            <div class="course-tag"><b id="modelIndex"></b><span id="type"></span></div>
+            <h2 id="vehicle"></h2>
+            <div id="stats"></div>
+          </div>
+          <div class="cycle">
+            <button class="square step" id="prevCar" aria-label="前の機体">
+              <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+            </button>
+            <button class="square step" id="nextCar" aria-label="次の機体">
+              <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+            </button>
+            <button class="primary" id="selectCar">
+              このマシンで決定<svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="serial" aria-hidden="true"><span id="carNumber"></span><i class="barcode"></i></div>
+      </section>
+      <nav aria-label="ゲーム設定">
+        <button class="square" id="audio" aria-label="サウンド">
+          <svg class="icon"><use href="#sound" /></svg>
+        </button>
+        <button class="square" id="fullscreen" aria-label="全画面表示">
+          <svg class="icon"><use href="#full" /></svg>
+        </button>
+        <button class="square" id="pauseGame" aria-label="一時停止" hidden>
+          <svg class="icon"><use href="#pauseIcon" /></svg>
+        </button>
+      </nav>
+      <dialog id="modal">
+        <button class="square" id="closeModal" aria-label="閉じる">
+          <svg class="icon"><use href="#close" /></svg>
+        </button>
+        <div id="help" hidden>
+          <small>“HOW TO PLAY”</small>
+          <h2>操作方法</h2>
+          <p>
+            <span id="rivalCount"></span
+            >台のライバルと3周のレース。自動加速でスタート！<br />カーブでは内側にハンドルを切り、壁との接触を避けよう。
+          </p>
+          <dl>
+            <dt>ステアリング</dt>
+            <dd><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd></dd>
+            <dt>ブレーキ</dt>
+            <dd><kbd>↓</kbd> / <kbd>S</kbd></dd>
+            <dt>ブースト</dt>
+            <dd><kbd>SPACE</kbd> / <kbd>SHIFT</kbd></dd>
+            <dt>一時停止</dt>
+            <dd><kbd>ESC</kbd> / <kbd>P</kbd></dd>
+          </dl>
+          <p>黄色い加速パネルに乗ると一気に加速。ライバルの真後ろを走るとブーストが速く回復します。</p>
+          <p>
+            高速カーブでは内側にハンドルを切りながらブレーキを長押し。「RELEASE!」でブレーキを離すとドリフトブーストが発動します。
+          </p>
+          <p class="mobile-help">タッチ操作では画面下の左右ボタン、BRAKE、BOOST を長押しします。</p>
+          <button id="ok" class="primary">閉じる</button>
+        </div>
+        <div id="pause" hidden>
+          <small>“PAUSED”</small>
+          <h2>一時停止</h2>
+          <button class="primary" id="resume">レース再開</button>
+        </div>
+        <div id="raceActions" hidden>
+          <button class="outline" id="restart">リトライ</button>
+          <button class="outline" id="homeButton">タイトルに戻る</button>
+        </div>
+        <div id="failure" hidden>
+          <h2>3D描画を開始できません</h2>
+          <p>WebGL 2 が有効なブラウザで開いてください。</p>
+        </div>
+      </dialog>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,370 @@
+@import '@fontsource/oxanium/latin-800.css';
+@import '@fontsource/oxanium/latin-700.css';
+@import '@fontsource/rajdhani/latin-700.css';
+
+:root {
+  --acid: #ebff18;
+  --ink: #070c11;
+  --line: #bceeff75;
+  --edge: clamp(22px, 3.5vw, 90px);
+  --top: clamp(20px, 4.5vh, 64px);
+  color: white;
+  font:
+    700 16px 'Oxanium',
+    'Hiragino Kaku Gothic ProN',
+    'Yu Gothic',
+    sans-serif;
+  background: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+main,
+#scene,
+#fx,
+#backdrop,
+.shade,
+section {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body,
+main {
+  overscroll-behavior: none;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#scene,
+#fx,
+.shade {
+  pointer-events: none;
+}
+#backdrop,
+.shade {
+  display: none;
+}
+[data-mode='race'] .shade,
+[data-mode='finish'] .shade {
+  display: block;
+}
+[data-mode='race'] .shade {
+  background: linear-gradient(#020810a6, transparent 24%, transparent 74%, #000912a3);
+}
+[data-mode='home'] #scene,
+[data-mode='courses'] #scene {
+  visibility: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  background: none;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    transform 0.18s,
+    box-shadow 0.15s;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: solid 3px #41faff;
+  outline-offset: 3px;
+}
+button:active {
+  scale: 0.97;
+}
+.icon {
+  height: 1.4em;
+  width: 1.4em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+nav {
+  position: absolute;
+  right: var(--edge);
+  top: var(--top);
+  display: flex;
+  gap: 10px;
+}
+.square {
+  width: clamp(40px, 3.35vw, 56px);
+  aspect-ratio: 1;
+  font-size: clamp(14px, 1.15vw, 20px);
+}
+[data-mode='race'] nav .square {
+  background: linear-gradient(125deg, #09151ccc, #06121b90);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  border-radius: 3px;
+}
+@media (hover: hover) {
+  [data-mode='race'] nav .square:hover {
+    border-color: var(--acid);
+    color: var(--acid);
+    background-color: #142123;
+    box-shadow: 0 0 18px #eaff0014;
+  }
+}
+:where(#hud) small {
+  font:
+    700 clamp(14px, 1.12vw, 22px) Rajdhani,
+    sans-serif;
+  letter-spacing: 0.16em;
+  color: var(--acid);
+}
+.mobile-help,
+#touch {
+  display: none;
+}
+#hud {
+  text-shadow: 0 2px 8px #0008;
+  font-style: italic;
+  pointer-events: none;
+}
+.position,
+.clock,
+.dash,
+#map,
+#count,
+#toast {
+  position: absolute;
+}
+.position {
+  left: var(--edge);
+  top: var(--top);
+}
+.position small {
+  display: block;
+  color: #fff;
+}
+.position b,
+.dash b {
+  font-size: clamp(58px, 6vw, 118px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.position b {
+  color: var(--acid);
+}
+.position em {
+  font-size: clamp(20px, 2vw, 40px);
+}
+.clock {
+  left: 50%;
+  top: var(--top);
+  transform: translateX(-50%);
+  text-align: center;
+}
+.clock small {
+  color: #fff;
+  font-size: clamp(15px, 1.4vw, 26px);
+}
+.clock b {
+  color: var(--acid);
+}
+.clock strong {
+  display: block;
+  font-size: clamp(22px, 2.3vw, 46px);
+  letter-spacing: 0.02em;
+}
+#map {
+  left: var(--edge);
+  bottom: var(--top);
+  width: clamp(150px, 15vw, 310px);
+  filter: drop-shadow(0 2px 5px #01111a);
+}
+.dash {
+  bottom: var(--top);
+  right: var(--edge);
+  width: clamp(205px, 19vw, 420px);
+  text-align: right;
+  transform: skew(-6deg);
+}
+.dash small {
+  margin-left: 0.65em;
+  font-size: clamp(16px, 1.45vw, 30px);
+  font-style: italic;
+}
+.dash span {
+  font: 700 clamp(13px, 1vw, 24px) Oxanium;
+  letter-spacing: 0.08em;
+}
+.dash .bar {
+  height: clamp(9px, 0.87vw, 20px);
+  margin: 0.2em 0 0.4em;
+  background: #64808ab5;
+  mask: repeating-linear-gradient(to right, #000 0 4.35%, transparent 4.35% 5%);
+}
+#energy {
+  display: block;
+  height: 100%;
+  background: var(--acid);
+}
+#charge {
+  float: left;
+}
+#count,
+#toast {
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: min(19vh, 24vw);
+  color: var(--acid);
+  font-weight: 800;
+  text-shadow: 0 4px 30px #030716;
+  white-space: nowrap;
+}
+#toast {
+  top: 23%;
+  font-size: clamp(22px, 2.4vw, 45px);
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 0 12px #00131f,
+    0 0 25px #000;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .mobile-help {
+    display: block;
+    margin-top: 0.6em;
+  }
+  #touch {
+    display: flex;
+    position: absolute;
+    inset: auto 4% max(4%, env(safe-area-inset-bottom));
+    gap: 2vw;
+    pointer-events: auto;
+  }
+  #touch button {
+    width: clamp(60px, 10vw, 105px);
+    aspect-ratio: 1.24;
+    background: #08121eb0;
+    border: 1px solid #effdff88;
+    border-radius: 9px;
+    touch-action: none;
+    font: 700 clamp(14px, 1.9vw, 22px) Rajdhani;
+  }
+  #touch .icon {
+    font-size: 1.4em;
+  }
+  #touch button:nth-child(3) {
+    margin-left: auto;
+  }
+  #touch button:last-child {
+    color: var(--acid);
+    border-color: var(--acid);
+  }
+  #touch button.held {
+    background: #ebff1899;
+    color: #101821;
+  }
+  .dash,
+  #map {
+    bottom: calc(6% + clamp(50px, 8vw, 85px));
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --edge: 5vw;
+    --top: max(2.75dvh, env(safe-area-inset-top));
+  }
+  nav {
+    gap: 7px;
+  }
+  .square {
+    width: 36px;
+  }
+  #map {
+    width: 28vw;
+  }
+  .dash {
+    width: 36vw;
+  }
+  .dash b,
+  .position b {
+    font-size: 11vw;
+  }
+  .dash small {
+    font-size: 3.1vw;
+  }
+  .position small,
+  .dash span {
+    font-size: 11px;
+  }
+  .clock strong {
+    font-size: 5vw;
+  }
+  [data-mode='race'] nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #pauseGame {
+    grid-area: 1/2/2/3;
+  }
+  #fullscreen {
+    grid-area: 2/2/3/3;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  :root {
+    --top: 3.5vh;
+  }
+  .square {
+    width: 32px;
+    font-size: 13px;
+  }
+  .dash {
+    width: 165px;
+  }
+  .dash b,
+  .position b {
+    font-size: 42px;
+  }
+  #map {
+    width: 105px;
+  }
+  #touch button {
+    width: 56px;
+  }
+  .dash,
+  #map {
+    bottom: 20%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  button::before,
+  button::after {
+    transition: none;
+  }
+}
