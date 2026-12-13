@@ -1,6 +1,6 @@
 # NEON RUSH | 香港極速
 
-[Play NEON RUSH in your browser](https://cyber-f-zero.oscarwild13.workers.dev/)
+[Play NEON RUSH in your browser](https://cyber-f-zero.sixth13.workers.dev/)
 
 Pilot an anti-gravity racer through Hong Kong or a Japanese castle town in 2099. You have three laps to beat three rivals. BOLT (yellow) is the all-rounder, TIDE (blue) excels in the corners, and NOVA (purple) boosts down the straights. When a rival gets close, look for their name and a marker matching their craft’s color.
 
