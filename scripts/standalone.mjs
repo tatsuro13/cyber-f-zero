@@ -10,6 +10,10 @@ const base = read('index.html').replace(
 )
 writeFileSync('dist/index.html', base)
 const html = base
+  .replace(
+    'href="./apple-touch-icon.png"',
+    `href="data:image/png;base64,${readFileSync('dist/apple-touch-icon.png', 'base64')}"`,
+  )
   .replace(/<link [^>]*?href="([^"]+\.css)"[^>]*>/g, (_, file) => '<style>' + read(file) + '</style>')
   .replace(
     /<script [^>]*?src="([^"]+\.js)"[^>]*><\/script>/g,

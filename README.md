@@ -1,5 +1,7 @@
 # NEON RUSH | 香港極速
 
+[Play NEON RUSH in your browser](https://cyber-f-zero.oscarwild13.workers.dev/)
+
 Pilot an anti-gravity racer through Hong Kong or a Japanese castle town in 2099. You have three laps to beat three rivals. BOLT (yellow) is the all-rounder, TIDE (blue) excels in the corners, and NOVA (purple) boosts down the straights. When a rival gets close, look for their name and a marker matching their craft’s color.
 
 [Watch a lap of Koto (17 seconds, with sound)](assets/koto.mp4) · [Watch the three Hong Kong circuits (15.5 seconds, with sound)](assets/neon-rush.mp4)
@@ -108,7 +110,13 @@ npm run dev
 
 Run `npm test` to check circuit continuity, race completion, boost pads, drifting, and other game mechanics.
 
-Run `npm run build` to generate both the static site (`dist/index.html` and `dist/assets/`) and the standalone offline game (`dist/NeonRush.html`).
+Run `npm run build` to generate the static site in `dist/` and the standalone offline game in `dist/NeonRush.html`.
+
+### Social previews
+
+The page includes Open Graph tags, a large X card, and VideoGame structured data in the initial HTML. The built-in image generation tool created the background for the [1200 × 630 social preview](public/og-image.jpg). The wordmark and orange tag match the title screen.
+
+When uploading the site manually, include `index.html`, `assets/`, `og-image.jpg`, and `apple-touch-icon.png` from the same build. If the public domain changes, update the URLs in `index.html` and the play link above before rebuilding.
 
 ### Source guide
 
