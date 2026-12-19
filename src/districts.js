@@ -31,7 +31,7 @@ const blocks = [
   ],
 ]
 export function district(index, fraction, side) {
-  const block = blocks[index].find(
+  const block = blocks[index]?.find(
     ([from, to, , edge]) => fraction >= from && fraction < to && (!edge || side === edge),
   )
   return block?.[2]

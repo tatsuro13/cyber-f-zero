@@ -40,6 +40,10 @@ export const streets = [
   ['維多利亞港', 'Victoria Harbour', '中環', 'Central', '灣仔', 'Wan Chai', '銅鑼灣', 'Causeway Bay'],
   ['山頂道', 'Peak Road', '太平山', 'Victoria Peak', '盧吉道', 'Lugard Road', '觀景台', 'Sky Terrace'],
   ['桜小路', 'Sakura Lane', '錦橋', 'Nishiki Bridge', '竹林', 'Bamboo Grove', '城下町', 'Castle Town'],
+  ['青馬大橋', 'Tsing Ma Bridge', '馬灣', 'Ma Wan', '青衣', 'Tsing Yi', '汲水門', 'Kap Shui Mun'],
+  ['赤柱峽', 'Stanley Gap', '舂坎角', 'Chung Hom Kok', '淺水灣', 'Repulse Bay', '大潭', 'Tai Tam'],
+  ['紅磡', 'Hung Hom', '觀音街', 'Kun Yam Street', '黃埔', 'Whampoa', '海心公園', 'Hoi Sham Park'],
+  ['天梯', 'Sky Lift', '星環', 'Stellar Ring', '雲海', 'Cloud Sea', '天頂', 'Zenith'],
 ]
 const gothic = '"PingFang TC", "Hiragino Sans GB", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif'
 const brush = '"Kaiti TC", "BiauKai", "Songti TC", "Hiragino Mincho ProN", "Yu Mincho", serif'

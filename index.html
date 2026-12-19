@@ -7,10 +7,10 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
     />
     <meta name="theme-color" content="#efece3" />
-    <title>NEON RUSH 香港極速｜ブラウザで遊べる3D反重力レースゲーム</title>
+    <title>NEON RUSH 香港極速｜ブラウザで遊べる3Dストリートレースゲーム</title>
     <meta
       name="description"
-      content="ネオンに染まる香港の夜市から、桜舞う日本の古都まで。3機から愛機を選び、全4コースで3台のライバルと競う3D反重力レースゲーム。PCやスマホのブラウザですぐに遊べます。プレイは無料です。"
+      content="ネオンに染まる香港の夜市から、桜舞う日本の古都まで。GT-Rやスカイラインなど4台から愛車を選び、立体交差の新コースを含む全8コースで3台のライバルと競う3Dストリートレースゲーム。PCやスマホのブラウザですぐに遊べます。プレイは無料です。"
     />
     <meta name="robots" content="max-image-preview:large" />
     <link rel="canonical" href="https://cyber-f-zero.sixth13.workers.dev/" />
@@ -19,10 +19,10 @@
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:site_name" content="NEON RUSH 香港極速" />
     <meta property="og:url" content="https://cyber-f-zero.sixth13.workers.dev/" />
-    <meta property="og:title" content="NEON RUSH 香港極速｜時速1,500km超の反重力レース" />
+    <meta property="og:title" content="NEON RUSH 香港極速｜時速1,500km超のストリートレース" />
     <meta
       property="og:description"
-      content="雨の九龍、光るビクトリア湾、桜舞う古都。ドリフトとブーストで3台のライバルを抜き去れ。全4コースをPC・スマホのブラウザで今すぐプレイ。"
+      content="雨の九龍、桜舞う古都、立体交差が連なる天空の知恵の輪。ドリフトとブーストで3台のライバルを抜き去れ。全8コースをPC・スマホのブラウザで今すぐプレイ。"
     />
     <meta property="og:image" content="https://cyber-f-zero.sixth13.workers.dev/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -30,19 +30,19 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="NEON RUSH 香港極速のロゴと、雨の九龍で赤い光跡を引く白い反重力マシン「RAIJIN 07」"
+      content="NEON RUSH 香港極速のロゴと、雨の九龍で赤い光跡を引く白い日産GT-R（R35）"
     />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="NEON RUSH 香港極速｜時速1,500km超の反重力レース" />
+    <meta name="twitter:title" content="NEON RUSH 香港極速｜時速1,500km超のストリートレース" />
     <meta
       name="twitter:description"
-      content="雨の九龍、光るビクトリア湾、桜舞う古都。ドリフトとブーストで3台のライバルを抜き去れ。全4コースをPC・スマホのブラウザで今すぐプレイ。"
+      content="雨の九龍、桜舞う古都、立体交差が連なる天空の知恵の輪。ドリフトとブーストで3台のライバルを抜き去れ。全8コースをPC・スマホのブラウザで今すぐプレイ。"
     />
     <meta name="twitter:image" content="https://cyber-f-zero.sixth13.workers.dev/og-image.jpg" />
     <meta
       name="twitter:image:alt"
-      content="NEON RUSH 香港極速のロゴと、雨の九龍で赤い光跡を引く白い反重力マシン「RAIJIN 07」"
+      content="NEON RUSH 香港極速のロゴと、雨の九龍で赤い光跡を引く白い日産GT-R（R35）"
     />
 
     <script type="application/ld+json">
@@ -52,7 +52,7 @@
         "name": "NEON RUSH 香港極速",
         "url": "https://cyber-f-zero.sixth13.workers.dev/",
         "image": "https://cyber-f-zero.sixth13.workers.dev/og-image.jpg",
-        "description": "香港と日本の古都を舞台に、全4コースで3台のライバルと競う3D反重力レースゲーム。",
+        "description": "香港と日本の古都を舞台に、全8コースで3台のライバルと競う3Dストリートレースゲーム。",
         "genre": "レースゲーム",
         "inLanguage": "ja",
         "gamePlatform": "Web browser",
@@ -137,20 +137,15 @@
     </svg>
     <main>
       <div id="backdrop"></div>
-      <div id="scenery" aria-hidden="true">
-        <div class="panorama" data-art="0"></div>
-        <div class="panorama" data-art="1"></div>
-        <div class="panorama" data-art="2"></div>
-        <div class="panorama" data-art="3"></div>
-      </div>
-      <canvas id="scene" aria-label="反重力レーシングゲーム"></canvas>
+      <div id="scenery" aria-hidden="true"></div>
+      <canvas id="scene" aria-label="ストリートレーシングゲーム"></canvas>
       <canvas id="fx" aria-hidden="true"></canvas>
       <div class="shade"></div>
       <section id="home" aria-label="メインメニュー">
         <div class="sheet main-menu">
           <header class="brand">
             <svg viewBox="0 0 96 40" aria-hidden="true"><use href="#monogram" /></svg>
-            <span>ANTI-GRAVITY<br />RACING SERIES</span>
+            <span>STREET<br />RACING SERIES</span>
             <span class="place"><b id="location">HONG KONG</b><br />2099</span>
           </header>
           <div class="menu-body">
@@ -331,25 +326,29 @@
               <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
             </button>
             <h2>GARAGE</h2>
-            <span>マシン選択</span>
+            <span>車両選択</span>
           </header>
           <div class="specs">
             <div class="course-tag"><b id="modelIndex"></b><span id="type"></span></div>
+            <div id="make"></div>
             <h2 id="vehicle"></h2>
             <div id="stats"></div>
           </div>
           <div class="cycle">
-            <button class="square step" id="prevCar" aria-label="前の機体">
+            <button class="square step" id="prevCar" aria-label="前の車両">
               <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
             </button>
-            <button class="square step" id="nextCar" aria-label="次の機体">
+            <button class="square step" id="nextCar" aria-label="次の車両">
               <svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
             </button>
             <button class="primary" id="selectCar">
-              このマシンで決定<svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
+              この車で決定<svg class="icon arrow" aria-hidden="true"><use href="#forward" /></svg>
             </button>
           </div>
         </div>
+        <button id="turntable" aria-label="車を回す。ドラッグか左右キーで回転">
+          <span><svg viewBox="0 0 32 18" aria-hidden="true"><path d="M6 4C-4 9 4 15 17 15S36 8 26 4M21 10L26 4L19 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>360°</span>
+        </button>
         <div class="serial" aria-hidden="true"><span id="carNumber"></span><i class="barcode"></i></div>
       </section>
       <nav aria-label="ゲーム設定">

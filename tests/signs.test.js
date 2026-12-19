@@ -54,8 +54,8 @@ test('both sides open up together for long views, with separate markets in Kowlo
       run += track.step
       longest = Math.max(longest, run)
     }
-    assert.ok(empty / track.count > [0.55, 0.8, 0.8, 0.75][index])
-    assert.ok(longest > [600, 900, 1200, 1000][index])
+    assert.ok(empty / track.count > (track.spec.skyway ? 0.9 : [0.55, 0.8, 0.8, 0.75][index]))
+    assert.ok(longest > (track.spec.skyway ? 1600 : [600, 900, 1200, 1000][index]))
   }
   for (const side of [-1, 1]) {
     assert.equal(district(0, 0.12, side), 'market')

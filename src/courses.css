@@ -10,6 +10,18 @@
 [data-art='3'] {
   --art: url('../assets/koto.webp');
 }
+[data-art='4'] {
+  --art: url('../assets/infinity.webp');
+}
+[data-art='5'] {
+  --art: url('../assets/gemini.webp');
+}
+[data-art='6'] {
+  --art: url('../assets/trefoil.webp');
+}
+[data-art='7'] {
+  --art: url('../assets/sky-knot.webp');
+}
 
 #scenery {
   display: none;
@@ -24,10 +36,7 @@
     opacity 0.45s,
     transform 0.8s ease-out;
 }
-#scenery[data-selection='0'] [data-art='0'],
-#scenery[data-selection='1'] [data-art='1'],
-#scenery[data-selection='2'] [data-art='2'],
-#scenery[data-selection='3'] [data-art='3'] {
+.panorama.active {
   opacity: 1;
   transform: none;
 }
@@ -130,20 +139,19 @@
   display: grid;
   flex: 1;
   min-width: 0;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.65vw;
 }
 #choices button {
   position: relative;
   isolation: isolate;
-  height: min(7.6vw, 13.4dvh);
+  height: min(6.1vw, 10.4dvh);
   border: 1px solid #ffffffae;
   background: var(--black);
   align-items: flex-start;
   flex-direction: column;
   justify-content: space-between;
-  padding: 6%;
+  padding: min(0.63vw, 1.15dvh);
   overflow: hidden;
   font-size: min(1.03vw, 1.92dvh);
   letter-spacing: -0.02em;
@@ -163,7 +171,7 @@
     transform 0.3s;
 }
 #choices b {
-  font-size: 1.7em;
+  font-size: 1.47em;
   font-weight: 850;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -264,9 +272,9 @@
     gap: 1.45vw;
   }
   #choices button {
-    height: min(18.6vw, 8.35dvh);
-    font-size: min(2.58vw, 1.54dvh);
-    padding: 5%;
+    height: min(15vw, 7.12dvh);
+    font-size: min(2.55vw, 1.54dvh);
+    padding: min(1.1vw, 0.6dvh);
     gap: 0;
   }
   #choices span {

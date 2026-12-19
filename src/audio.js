@@ -70,7 +70,12 @@ export class Sound {
     if (!this.ctx) return
     const now = this.ctx.currentTime
     const { flow, thrust, punch } = motion ?? { flow: 0, thrust: 0, punch: 0 }
-    const pitch = 38 + flow * 121 + thrust * 23 + punch * 39
+    // Arcade transmission. Each upshift drops engine pitch without changing speed.
+    const rev = flow * 4.4
+    const gear = Math.min(5, Math.floor(rev))
+    const tone = { R35: 0.85, R34: 1.05, A80: 0.93, FD3S: 1.37 }[race?.machine?.code] ?? 1
+    const pitch =
+      (36 + (rev - gear) * 42 + Math.min(rev, 1) * 49 + gear * 6 + thrust * 18 + punch * 31) * tone
     this.engine.gain.setTargetAtTime(race ? 0.038 + 0.01 * flow + 0.016 * thrust : 0, now, 0.07)
     for (const { osc, ratio } of this.motor) osc.frequency.setTargetAtTime(pitch * ratio, now, 0.045)
     for (const { filter, volume, side } of this.wind) {

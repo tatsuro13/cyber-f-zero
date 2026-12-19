@@ -1,101 +1,33 @@
 import * as T from 'three'
 import { paint } from './geometry.js'
 
-// Each quadrant is applied directly to a shaped panel of the hull. Empty
-// areas expose the original paint and take the same reflections as the ink.
-function livery(spec) {
-  return paint(1024, 1024, (c) => {
-    const ink = '#08111b',
-      accent = '#' + spec.trim.toString(16).padStart(6, '0')
-    const logo = (x, y, s, color) => {
-      c.save()
-      c.translate(x, y)
-      c.scale(s, s)
-      c.fillStyle = color
-      c.fill(new Path2D('M0 1H58L51 9H24L29 14H47L40 22H25L13 10H19ZM28 25H38L33 31Z'))
-      c.restore()
-    }
-    const label = (t, x, y, size, color = ink) => {
-      c.fillStyle = color
-      c.font = 'italic 900 ' + size + 'px Oxanium, sans-serif'
-      c.fillText(t, x, y)
-    }
-    const screw = (x, y) => {
-      c.fillStyle = '#15202a'
-      c.beginPath()
-      c.arc(x, y, 5, 0, 7)
-      c.fill()
-      c.fillStyle = '#b0c2cc'
-      c.fillRect(x - 2, y - 2, 4, 2)
-    }
-    const seam = (x0, y0, x1, y1) => {
-      c.beginPath()
-      c.moveTo(x0, y0)
-      c.lineTo(x1, y1)
-      c.strokeStyle = '#040a13bd'
-      c.lineWidth = 3
-      c.stroke()
-      c.translate(0, 3)
-      c.strokeStyle = '#f4ffffbb'
-      c.lineWidth = 2
-      c.stroke()
-      c.translate(0, -3)
-    }
-    // Rear spine, facing the chase camera.
-    c.fillStyle = ink
-    c.fillRect(20, 0, 16, 512)
-    c.fillRect(476, 0, 16, 512)
-    c.fillStyle = accent
-    c.fillRect(42, 0, 14, 512)
-    c.fillRect(456, 0, 14, 512)
-    c.textAlign = 'center'
-    logo(186, 29, 2.4, ink)
-    c.save()
-    c.translate(248, 357)
-    c.scale(0.76, 1)
-    label(spec.num, 0, 0, 302)
-    c.restore()
-    label(spec.name + '  //  HK', 256, 412, 40)
-    seam(56, 445, 456, 445)
-    for (const x of [80, 432]) for (const y of [45, 460]) screw(x, y)
-
-    // Port and starboard shoulder cowls, from the air intake to the tail.
-    c.save()
-    c.translate(512, 0)
-    c.fillStyle = accent
-    c.fillRect(60, 0, 74, 512)
-    c.fillRect(151, 0, 23, 512)
-    if (spec.name === 'KIRIN') {
-      c.fillStyle = '#eeff17'
-      c.fillRect(181, 0, 10, 512)
-    }
-    seam(0, 133, 318, 133)
-    seam(318, 133, 398, 82)
-    seam(398, 82, 512, 82)
-    seam(0, 474, 512, 474)
-    c.fillStyle = ink
-    for (let i = 0; i < 4; i++) c.fillRect(229 + i * 30, 182, 21, 12)
-    c.fillRect(357, 182, 82, 12)
-    logo(259, 256, 2.65, ink)
-    for (const x of [33, 484]) for (const y of [105, 453]) screw(x, y)
-    c.restore()
-
-    // Fin flash and competition number on the side of the chassis.
-    c.translate(0, 512)
-    c.fillStyle = accent
-    c.fill(new Path2D('M340 0H512V240L235 320Z'))
-    seam(324, 0, 114, 512)
-    logo(52, 118, 2, ink)
-    c.translate(512, 0)
-    label(spec.num, 248, 328, 276)
-    label(spec.name, 242, 416, 55)
-    seam(0, 460, 512, 460)
-    for (const x of [32, 478]) for (const y of [48, 404]) screw(x, y)
+function numberPlate(spec) {
+  return paint(384, 256, (ctx, w) => {
+    const h = 152
+    ctx.fillStyle = '#11151c'
+    ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = '#8d96a0'
+    ctx.lineWidth = 6
+    ctx.strokeRect(4, 4, w - 8, h - 8)
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#ff5619'
+    ctx.font = '900 30px Helvetica, sans-serif'
+    ctx.fillText('NEON RUSH', w / 2, 39)
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 90px Menlo, monospace'
+    ctx.fillText(spec.code, w / 2, 126)
+    ctx.fillStyle = spec.code === 'R35' ? '#ae1020' : '#ececef'
+    ctx.strokeStyle = '#111827'
+    ctx.lineWidth = 7
+    const label = { R35: 'GT-R', R34: 'S K Y L I N E', A80: 'Supra', FD3S: 'RX-7' }[spec.code]
+    ctx.font = spec.code === 'A80' ? 'italic bold 97px Georgia' : 'italic 900 84px Helvetica'
+    ctx.strokeText(label, w / 2, 232, 361)
+    ctx.fillText(label, w / 2, 232, 361)
   })
 }
 
-export function finish(spec, player, lighting) {
-  const print = player ? livery(spec) : null
+export function finish(spec, lighting) {
+  const print = numberPlate(spec)
   const material = new T.ShaderMaterial({
     side: T.DoubleSide,
     vertexColors: true,
@@ -108,6 +40,7 @@ export function finish(spec, player, lighting) {
       starboard: { value: lighting.starboard },
       travel: { value: 0 },
       thrust: { value: 0 },
+      braking: { value: 0 },
       flare: { value: new T.Color(spec.jet) },
     },
     vertexShader: `
@@ -130,7 +63,7 @@ export function finish(spec, player, lighting) {
     fragmentShader: `
       uniform sampler2D skyline,decals;
       uniform vec3 port,starboard,flare;
-      uniform float travel,thrust;
+      uniform float travel,thrust,braking;
       varying vec2 st;
       varying float finishKind;
       varying vec3 tint,eye,norm,local;
@@ -146,43 +79,54 @@ export function finish(spec, player, lighting) {
         vec3 R=reflect(-V,N);
         vec3 base=tint;
         int kind=int(finishKind+.5);
-        // 0 enamel, 1 carbon, 2 machined metal, 3 canopy, 4 LEDs,
-        // 5 printed enamel, 6 cooling mesh, 7 light under active aero.
+        // 0 enamel, 1 carbon, 2 machined metal, 3 glass, 4 LEDs,
+        // 5 number plate, 6 cooling mesh, 8 brake filaments, 9 exhaust.
         if(kind==5){
-          vec4 ink=texture2D(decals,st);
+          vec4 ink=texture2D(decals,vec2(st.x,.407+st.y*.59));
           base=mix(base,ink.rgb,ink.a);
         }
+        // Reflect the street in the clear coat, with a softer second lobe for the paint.
         float fresnel=pow(1.-max(0.,dot(V,N)),4.);
-        vec3 left=mix(vec3(.02,.72,1.),port,.72);
-        vec3 right=mix(vec3(1.,.045,.13),starboard,.7);
-        vec3 night=mix(left,right,smoothstep(-.8,.8,R.x));
-        float key=max(0.,dot(N,normalize(vec3(-.28,.91,.36))));
-        float edgeLight=pow(abs(N.x),2.);
-        vec3 lit=vec3(.16,.193,.26)+vec3(.79,.8,.84)*key;
-        lit+=mix(left,right,step(0.,N.x))*edgeLight*.54;
-        lit*=.54+.46*smoothstep(-.65,.47,local.y);
-        // The window reflections and broad overhead lights use the reflected
-        // view direction, so they move across the cowls when the craft banks.
-        vec2 uv=vec2(.5+atan(R.x,R.z)*.31+.012*local.x+travel*.0009,
-                    clamp(.5+.49*R.y,.04,.96));
+        vec3 left=mix(vec3(.018,.46,.78),port,.54);
+        vec3 right=mix(vec3(1.,.024,.11),starboard,.49);
+        vec3 night=mix(left,right,smoothstep(-.25,.25,R.x));
+        vec2 uv=vec2(fract(.5+atan(R.x,R.z)*.47+.061*local.x+travel*.0014),
+                    clamp(.491+.424*R.y,.045,.955));
         vec3 city=texture2D(skyline,uv).rgb;
-        float u=R.x+.14*local.x+.05*local.z;
-        float line=R.y+.08*local.z-.08*abs(local.x);
-        float scan=sin(u*7.+travel*.078);
-        vec3 reflections=city*(.55+1.42*fresnel);
-        reflections+=night*(.5*strip(line-.13,.19)+1.7*strip(line-.09,.029));
-        reflections+=vec3(.76,.9,1.)*strip(line-.68,.061)*(.22+.42*strip(u+.18,.42));
-        reflections+=night*strip(scan-.66,.15)*(.25+.52*abs(R.x));
-        reflections+=vec3(.72,.86,1.)*strip(abs(u)-.61,.044);
-        float gloss=.17;
+        float sun=max(0.,dot(N,normalize(vec3(-.42,.82,.36))));
+        float roof=clamp(.5+.5*N.y,0.,1.);
+        float contact=smoothstep(-.16,.82,local.y);
+        vec3 lit=mix(vec3(.028,.035,.073),vec3(.44,.495,.59),roof*roof);
+        lit+=vec3(.63,.605,.565)*pow(sun,2.);
+        lit+=mix(left,right,smoothstep(-.7,.7,N.x))*.36*N.x*N.x;
+        lit*=mix(.38,1.,contact);
+        float u=R.x+.12*local.x+.067*local.z;
+        float line=R.y+.096*local.z-.114*abs(local.x);
+        float scan=sin(u*5.8+travel*.036);
+        vec3 reflections=city*(.87+1.35*fresnel);
+        reflections+=night*(.58*strip(line-.23,.16)+3.1*strip(line-.23,.017));
+        reflections+=vec3(.77,.91,1.)*strip(line-.7,.079)*(.58+1.71*strip(u+.18,.53));
+        reflections+=night*strip(scan-.65,.089)*(.22+.92*abs(R.x));
+        reflections+=vec3(.78,.86,1.)*(strip(abs(u)-.68,.027)+.56*strip(abs(u)-.61,.013));
+        reflections+=vec3(1.,.87,.69)*strip(line+.16,.016)*strip(u-.25,.83);
+        reflections+=vec3(.08,.12,.2)*smoothstep(.23,.94,R.y);
+        float gloss=.111;
         if(kind==1){
           vec2 weave=vec2(local.x+local.y,local.z-local.y)*64.;
           float detail=1.-smoothstep(.22,.86,length(fwidth(weave)));
           base*=1.+detail*.26*sin(weave.x+weave.y)*cos(weave.x-weave.y);
-          gloss=.075;
+          gloss=.033;
         }
-        if(kind==2)gloss=.39;
-        if(kind==3)gloss=.32;
+        if(kind==2){gloss=.43; lit+=vec3(.27,.28,.31);}
+        if(kind==3) {
+          gloss=.169;
+          base*=.37;
+          // Dark silk border and soft rear-seat silhouettes below the tint.
+          float border=min(min(st.x,1.-st.x),min(st.y,1.-st.y));
+          float ceramic=1.-smoothstep(.013,.033,border);
+          base+=vec3(.011,.019,.023)*(1.-ceramic);
+          gloss*=1.-.53*ceramic;
+        }
         if(kind==6){
           vec2 cell=st*vec2(33.,6.);
           cell.x+=mod(floor(cell.y),2.)*.5;
@@ -191,17 +135,35 @@ export function finish(spec, player, lighting) {
           gloss=.028*rim;
         }
         vec3 rgb=base*lit+reflections*(gloss+fresnel*.68);
-        rgb+=vec3(.19,.28,.35)*fresnel;
-        float nearMotor=smoothstep(1.85,3.3,local.z)*(1.-smoothstep(-.2,.53,local.y));
-        rgb+=nearMotor*flare*(.035+.11*thrust);
-        if(kind==4)rgb=base;
-        if(kind==7)rgb=base*(.06+thrust);
+        rgb+=vec3(.12,.15,.2)*fresnel;
+        if(kind==0){
+          vec3 H=normalize(V+normalize(vec3(-.4,.7,.23)));
+          rgb+=vec3(1.,.93,.87)*pow(max(0.,dot(H,N)),125.)*.49;
+          rgb+=tint*.055*pow(clamp(1.-dot(V,N),0.,1.),2.);
+          rgb*=1.-.27*(1.-smoothstep(.013,.44,abs(local.y-.51)))*(1.-smoothstep(.18,.36,abs(local.x)))*step(1.8,local.z);
+        }
+        if(kind==13)rgb=base*(.71+.35*sun)+reflections*.009+vec3(.016)*fresnel;
+        if(kind==10) {
+          float grooves=sin(length(local.yz)*360.);
+          rgb=base*(.29+.18*grooves)+reflections*.032;
+        }
+        if(kind==11)rgb=base*(.52+.81*sun)+reflections*.094;
+        float nearMotor = smoothstep(1.85,2.2,local.z)*(1.-smoothstep(.15,.37,local.y));
+        rgb+=nearMotor*flare*.14*thrust;
+        if(kind==4||kind==5)rgb=base;
+        if(kind==8)rgb=base*(1.28+braking*2.7)+braking*vec3(.35,.067,.019);
+        if(kind==9)rgb=base+flare*(thrust*1.6);
+        if(kind==12){
+          vec4 badge=texture2D(decals,vec2(st.x,st.y*.397));
+          if(badge.a<.38)discard;
+          rgb=badge.rgb*vec3(.84,.86,.88)+reflections*.29;
+        }
         gl_FragColor=vec4(rgb,1.);
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`,
   })
-  // The shared sky belongs to the world. The livery belongs to this ship.
+  // The shared sky belongs to the world. The plate belongs to this car.
   material.map = print
   return material
 }

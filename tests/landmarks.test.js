@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { Raycaster } from 'three'
 import { circuits, Course } from '../src/race.js'
 import { Batch, offset } from '../src/geometry.js'
+import { piers } from '../src/viaduct.js'
 import { structures } from '../src/landmarks.js'
 
 // Smaller bounding spheres let the raycaster skip whole blocks of buildings.
@@ -24,7 +25,13 @@ function solidMeshes(batches) {
 test('scenery clears the full banked road, including both edges', () => {
   for (const [i, spec] of circuits.entries()) {
     const course = new Course(i)
-    const meshes = solidMeshes(structures(course))
+    const batches = structures(course)
+    if (spec.skyway) {
+      batches.piers = new Batch()
+      piers(course, batches.piers)
+      assert.ok(batches.piers.indices.length > 0)
+    }
+    const meshes = solidMeshes(batches)
     assert.ok(meshes.length)
     for (const mesh of meshes) assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite))
     for (const [n, a] of course.frames.entries()) {

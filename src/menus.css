@@ -402,7 +402,70 @@ h1 {
   }
 }
 
-/* Machine specification sheet */
+/* Vehicle specification sheet */
+#turntable {
+  position: absolute;
+  inset: 0 0 0 var(--split);
+  cursor: grab;
+  justify-content: flex-start;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  align-items: flex-end;
+  padding: var(--margin) var(--pad);
+  color: var(--paper);
+}
+#turntable span {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  font: 700 var(--label)/1 var(--mono);
+  text-shadow: 0 1px 3px black;
+}
+#turntable svg {
+  width: 2.5em;
+}
+#turntable:active {
+  cursor: grabbing;
+  scale: 1;
+}
+#turntable:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -4px;
+}
+.serial {
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  #turntable {
+    inset: 0 0 auto;
+    height: var(--view);
+    padding-bottom: 1.6dvh;
+  }
+  .garage-sheet .picker-heading {
+    z-index: 1;
+  }
+}
+
+#make {
+  margin-top: 0.9em;
+  font: 700 var(--label)/1.2 var(--mono);
+  letter-spacing: 0.09em;
+}
+.garage-sheet #vehicle {
+  margin-top: 0;
+  font-size: min(5.9vw, 10dvh);
+}
+@media (max-aspect-ratio: 1/1) {
+  .garage-sheet #vehicle {
+    font-size: min(15vw, 7dvh);
+  }
+}
+@media (max-height: 540px) {
+  #make {
+    margin-top: 0.24em;
+  }
+}
 .specs {
   display: grid;
   gap: min(1vw, 1.75vh);

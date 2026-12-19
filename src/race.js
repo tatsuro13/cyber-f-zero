@@ -1,4 +1,5 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
+import { skyways } from './skyways.js'
 
 export const circuits = [
   {
@@ -90,49 +91,70 @@ export const circuits = [
       [-392, 2, 319],
     ],
   },
+  ...skyways,
 ]
+// The cars use arcade performance ratings, independently of their body dimensions.
 export const machines = [
   {
-    name: 'RAIJIN',
-    desc: '雷神　/　バランス型',
-    color: 0xe9f3fa,
-    trim: 0xff2032,
-    jet: '#ff1534',
+    name: 'GT-R',
+    make: 'NISSAN',
+    code: 'R35',
+    desc: 'バランス型',
+    color: 0xeef1f5,
+    jet: '#21cfff',
     speed: 154,
     accel: 52,
     turn: 24,
-    num: '07',
   },
   {
-    name: 'KIRIN',
-    desc: '麒麟　/　ハンドリング型',
-    color: 0x05f7eb,
-    trim: 0x202041,
-    jet: '#28dcff',
-    speed: 148,
+    name: 'SKYLINE',
+    make: 'NISSAN',
+    code: 'R34',
+    desc: '加速型',
+    color: 0x1256f8,
+    jet: '#75baff',
+    speed: 151,
     accel: 61,
-    turn: 29,
-    num: '12',
+    turn: 26,
   },
   {
-    name: 'ENMA',
-    desc: '閻魔　/　最高速型',
-    color: 0xff3a22,
-    trim: 0x171728,
-    jet: '#ff8c15',
+    name: 'SUPRA',
+    make: 'TOYOTA',
+    code: 'A80',
+    desc: '最高速型',
+    color: 0xe31425,
+    jet: '#ff993a',
     speed: 163,
     accel: 45,
     turn: 21,
-    num: '88',
+  },
+  {
+    name: 'RX-7',
+    make: 'MAZDA',
+    code: 'FD3S',
+    desc: '旋回型',
+    color: 0xffbb0a,
+    jet: '#ff6438',
+    speed: 148,
+    accel: 57,
+    turn: 29,
   },
 ]
 export const LAPS = 3
-// The same grid drives the simulation, models, nameplates and race totals.
 export const rivals = [
-  { name: 'BOLT', color: '#ffc31b', model: 0, lane: -7, grid: 14, pace: 153 },
-  { name: 'TIDE', color: '#2889ff', model: 1, lane: 7, grid: 15, pace: 157.3 },
-  { name: 'NOVA', color: '#ca57ff', model: 2, lane: 0, grid: 26, pace: 161.6 },
+  { name: 'BOLT', lane: -7, grid: 14, pace: 153 },
+  { name: 'TIDE', lane: 7, grid: 15, pace: 157.3 },
+  { name: 'NOVA', lane: 0, grid: 26, pace: 161.6 },
 ]
+
+// Use this same grid in the simulation, renderer and HUD.
+export function gridFor(player) {
+  const entries = [3, 1, 2, 0].filter((id) => id !== player)
+  return rivals.map((driver, i) => {
+    const model = entries[i]
+    return { ...driver, model, color: '#' + machines[model].color.toString(16).padStart(6, '0') }
+  })
+}
 export const FIELD_SIZE = rivals.length + 1
 export const EDGE = 13.2
 export const mod = (n, m) => ((n % m) + m) % m
@@ -191,6 +213,12 @@ export class Course {
     }))
   }
 
+  // The viaducts build speed on a descent. Both human and AI drivers
+  // feel the slope, with a smaller penalty for the climb back up.
+  slopeSpeed(frame) {
+    return this.spec.skyway ? clamp(-frame.f.y * 26, -6, 13) : 0
+  }
+
   sample(s) {
     const i = mod(s, this.length) / this.step,
       a = this.frames[Math.floor(i) % this.count],
@@ -221,6 +249,7 @@ export class Race {
     this.vx = 0
     this.steer = 0
     this.power = 100
+    this.braking = false
     this.boosting = false
     this.draft = false
     this.exhausted = false
@@ -231,7 +260,7 @@ export class Race {
     this.finished = false
     this.rank = FIELD_SIZE
     this.pace = 154
-    this.bots = rivals.map((pilot) => ({
+    this.bots = gridFor(model).map((pilot) => ({
       pilot,
       x: pilot.lane * 0.75,
       vx: 0,
@@ -256,9 +285,10 @@ export class Race {
       b.hit = Math.max(0, b.hit - dt)
       const t = this.time
       const gap = b.distance - this.distance
-      const bend = this.track.sample(b.distance + 22).curve
-      const cornering = b.pilot.model === 1
-      const sprinter = b.pilot.model === 2
+      const upcoming = this.track.sample(b.distance + 22)
+      const bend = upcoming.curve
+      const cornering = i === 1
+      const sprinter = i === 2
       const burst = Math.sin(t * (sprinter ? 1.04 : 1.35) + i * 4.5)
       const launch = sprinter && this.time < 2.9 && this.boosting && !b.hit
       b.boosting = launch || (!b.hit && t > 2 && burst > 0.79 && (!sprinter || Math.abs(bend) < 0.005))
@@ -266,7 +296,12 @@ export class Race {
       const chase = clamp(-gap * 0.21, -25, 31) * adapt
       const target = Math.min(
         242,
-        b.base + push + paceBonus + chase - (cornering ? 190 : 600) * Math.abs(bend),
+        b.base +
+          push +
+          paceBonus +
+          chase +
+          this.track.slopeSpeed(upcoming) -
+          (cornering ? 190 : 600) * Math.abs(bend),
       )
       const acceleration = launch ? 128 + i : 49 + (cornering ? 10 : i * 0.58)
       b.speed += clamp(target - b.speed, -55 * dt, acceleration * dt)
@@ -292,11 +327,11 @@ export class Race {
       b.x += b.vx * dt
       b.distance += b.speed * dt
     }
-    // Keep adjacent hulls apart even when a third craft closes the passing lane.
+    // Keep adjacent cars apart even when a third driver closes the passing lane.
     for (const [i, a] of this.bots.entries()) {
       for (let j = i + 1; j < this.bots.length; j++) {
         const b = this.bots[j]
-        if (Math.abs(a.distance - b.distance) >= 6.2) continue
+        if (Math.abs(a.distance - b.distance) >= 8.2) continue
         const overlap = 4.6 - Math.abs(a.x - b.x)
         if (overlap <= 0) continue
         const correction = Math.min(overlap / 2, 15 * dt) * (Math.sign(a.x - b.x) || 1)
@@ -311,8 +346,10 @@ export class Race {
     const L = track.length
     this.hit = Math.max(0, this.hit - dt)
     this.kick = Math.max(0, this.kick - dt)
+    this.braking = !!input.brake
     this.steer += (input.turn - this.steer) * (1 - Math.exp(-dt * 13))
-    const bend = track.sample(this.distance).curve
+    const frame = track.sample(this.distance)
+    const bend = frame.curve
     // Charge only while steering into a bend. Carry the charge through its exit
     // until the pilot releases the brake, or discard it on impact.
     if (!input.brake) {
@@ -339,7 +376,7 @@ export class Race {
       this.power = Math.min(100, this.power + (this.draft ? 24 : 5.3) * dt)
       if (this.power >= 15) this.exhausted = false
     }
-    const vmax = machine.speed + (turbo ? 55 : 0) + (this.kick > 0 ? 32 : 0)
+    const vmax = machine.speed + track.slopeSpeed(frame) + (turbo ? 55 : 0) + (this.kick > 0 ? 32 : 0)
     const target = input.brake ? 64 : vmax
     // Give a rolling boost a sharper response, especially when pulling
     // out of a rival's wake. Keep the standing launch and speed caps intact.
@@ -390,8 +427,8 @@ export class Race {
       if (crossed && Math.abs(delta) > 16 * dt && Math.abs(dx) >= 4.1 && Math.abs(dx) < 13 && !b.hit) {
         this.emit('flyby', { offset: dx, relative: delta / dt })
       }
-      if (Math.abs(dz) < 5.1 && Math.abs(dx) < 4.1) {
-        // Separate touching hulls even during the collision sound/damage cooldown.
+      if (Math.abs(dz) < 7.85 && Math.abs(dx) < 3.58) {
+        // Separate touching cars even during the collision sound/damage cooldown.
         const side = Math.sign(dx) || (this.x > 0 ? -1 : 1)
         b.x = clamp(this.x + 4.1 * side, -12.5, 12.5)
         this.x = b.x - 4.1 * side

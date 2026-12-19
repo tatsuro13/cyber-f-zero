@@ -11,6 +11,8 @@ export function skyline(night, sunset) {
       summit: { value: false },
       harbourRun: { value: false },
       koto: { value: false },
+      orbit: { value: false },
+      festival: { value: false },
       clock: { value: 0 },
     },
     vertexShader: `
@@ -21,7 +23,7 @@ export function skyline(night, sunset) {
       }`,
     fragmentShader: `
       uniform sampler2D harbour,sunset;
-      uniform bool summit,harbourRun,koto;
+      uniform bool summit,harbourRun,koto,orbit,festival;
       uniform float clock;
       uniform mat4 projectionMatrix;
       varying vec3 sight;
@@ -106,6 +108,22 @@ export function skyline(night, sunset) {
           }
           if(!harbourRun && !koto)col=col*vec3(1.2,.83,1.06)+vec3(.07,.0,.09)*col.b;
           col=mix(col,vec3(.001,.006,.018),smoothstep(.92,1.23,y));
+          if (festival) {
+            col = col * vec3(1.48,.74,.69) + col.b * vec3(.35,.023,.04);
+            col += vec3(.135,.004,.013) * exp(-5.*abs(y-.68));
+          }
+          if (orbit) {
+            // Violet light curtains above the skyline, with a colder haze
+            // between the lower deck and the city far below.
+            float phase = angle*2.*PI + clock*.029;
+            float arc = .76 + .08*sin(phase*5.) + .037*sin(phase*13.);
+            float falloff = abs(y-arc)*(y>arc?3.4:21.);
+            float streak = .73+.21*sin(phase*73.)+.06*sin(phase*180.);
+            col = col * vec3(.91,.71,1.28) + vec3(.31,.04,.2)*col.b;
+            col += vec3(.18,.023,.46)*exp(-falloff)*streak;
+            col += vec3(.024,.17,.2)*exp(-abs(y-arc+.021)*32.)*streak;
+            col = mix(col,vec3(.155,.064,.32),.45*(1.-smoothstep(.14,.59,y)));
+          }
         }
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>

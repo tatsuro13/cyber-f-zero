@@ -4,6 +4,7 @@ import { signage } from './signage.js'
 import { asphalt, towers, overhead } from './textures.js'
 import { crossings, district } from './districts.js'
 import { castleTown } from './koto.js'
+import { piers } from './viaduct.js'
 import { landmarks } from './landmarks.js'
 
 const up = v(0, 1, 0)
@@ -68,7 +69,15 @@ function boulevard(track, target, mirrorMatrix) {
           accents.box(offset(a, s * 15.4, 1.58), a.r, a.up, a.f, 0.12, 0.55, 0.26, 0xeaffff)
         }
       }
-      if (i % 16 === 0) {
+      if (track.spec.skyway) {
+        // Visible from the lower deck. The piers live in viaduct.js so
+        // they can be checked against every level of the racing line.
+        strip(foundation, s * 16.49, -1.45, s * 16.49, -3.6, 0x202d46)
+        strip(foundation, s * 16.5, -1.82, s * 16.5, -2.65, color)
+        strip(foundation, s * 16.5, -3.6, s * 13, -3.6, color)
+        strip(foundation, s * 13, -3.6, s * 13, -1.5, 0x0a1221)
+        if (i % 4 === 0) strip(foundation, s * 12, -1.56, 0, -1.56, color)
+      } else if (i % 16 === 0) {
         const h = track.index === 2 ? 470 : 65
         const end = offset(a, s * 9, -1)
         foundation.box(end.clone().addScaledVector(up, -h / 2), a.r, up, a.f, 2.9, h, 3.3, 0x101a29)
@@ -89,8 +98,11 @@ function boulevard(track, target, mirrorMatrix) {
   }
   for (const pad of track.pads) {
     for (let k = 0; k < 5; k++) {
-      const frame = track.sample(pad.s - 9 + k * 4)
-      const pt = (x, z, y = 0.066) => offset(frame, pad.x + x, y, z)
+      const center = pad.s - 9 + k * 4
+      const frame = track.sample(center)
+      // Conform each arrow to the bank at the crests of the elevated courses.
+      const pt = (x, z, y = 0.066) =>
+        track.spec.skyway ? offset(track.sample(center + z), pad.x + x, y) : offset(frame, pad.x + x, y, z)
       accents.face(pt(-4, -2), pt(4, -2), pt(4, 2), pt(-4, 2), 0x645009)
       for (const sign of [-1, 1]) {
         accents.face(
@@ -168,6 +180,8 @@ function boulevard(track, target, mirrorMatrix) {
     }),
   )
   road.material.map = asphaltTex
+  // Keep the supporting beams out of the road's own reflection pass.
+  if (track.spec.skyway) piers(track, foundation)
   road.add(foundation.mesh())
   const guard = new T.Group()
   const lightMat = new T.ShaderMaterial({
@@ -210,7 +224,7 @@ function architecture(track) {
   function building(p, w, h, d, axis, f, id, front) {
     const pt = (x, y, z) => p.clone().addScaledVector(axis, x).addScaledVector(up, y).addScaledVector(f, z)
     const color = [0x7b92ab, 0x91bfd7, 0x8e9aad, 0x648ea7, 0x99729e][id % 5]
-    const foot = track.index === 2 ? -420 : base
+    const foot = track.index === 2 || track.spec.skyway === 'summit' ? -420 : base
     const wh = w / 2,
       dh = d / 2,
       top = h + base
@@ -291,7 +305,7 @@ function architecture(track) {
       [0, -514, 3, 26],
     ],
   ]
-  for (const [cx, cz, radius, height] of clusters[track.index]) {
+  for (const [cx, cz, radius, height] of track.spec.clusters ?? clusters[track.index]) {
     for (let i = -radius; i <= radius; i++)
       for (let j = -radius; j <= radius; j++) {
         const edge = Math.hypot(i, j) / radius
@@ -326,7 +340,7 @@ function architecture(track) {
     }
   }
   arch(83, 11, 0xeeff1a, true)
-  for (const [fraction] of crossings[track.index]) {
+  for (const [fraction] of crossings[track.index] ?? []) {
     const a = track.sample(fraction * track.length)
     beams.box(offset(a, 0, 23), a.r, a.up, a.f, 113, 3.8, 12, 0x091625)
     for (const s of [-1, 1]) {
@@ -346,6 +360,16 @@ export function buildCity(track, target, matrix) {
   const group = new T.Group()
   const signClock = { value: 0 }
   const koto = track.spec.name === 'KOTO'
+  if (track.spec.skyway) {
+    group.add(road, guard, architecture(track), landmarks(track))
+    const colors = track.spec.lights.map((hex) => new T.Color(hex)).reverse()
+    const reflectOnShips = (s, lights) => {
+      // The deck edge lights wash over each side of the car.
+      const strength = 0.56 + 0.14 * Math.cos((s * Math.PI) / (16 * track.step))
+      lights.forEach(({ light, ambient }, i) => light.color.copy(ambient).lerp(colors[i], strength))
+    }
+    return { road, group, signClock, reflectOnShips }
+  }
   const scenery = koto ? castleTown(track, signClock) : signage(track, signClock)
   group.add(road, guard, scenery.group)
   if (!koto) group.add(architecture(track), landmarks(track))

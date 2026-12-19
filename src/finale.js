@@ -48,7 +48,7 @@ export function results(race, previous) {
   }
 }
 
-// Start on the chase camera's axis, track alongside the craft and finish
+// Start on the chase camera's axis, track alongside the car and finish
 // on its front quarter. Reserve the left side of the frame for split times.
 export function victoryCamera(cam, frame, x, look, t, w, h) {
   const portrait = w <= h
@@ -65,10 +65,10 @@ export function victoryCamera(cam, frame, x, look, t, w, h) {
   const aim = offset(frame, x, 2.36 - 1.23 * orbit, 0)
   look.lerp(aim, dolly)
   const fov =
-    (2 * Math.atan((portrait ? Math.max(0.418, cam.aspect * 0.68) : 0.595) / cam.aspect) * 180) / Math.PI
+    (2 * Math.atan((portrait ? Math.max(0.524, cam.aspect * 0.68) : 0.739) / cam.aspect) * 180) / Math.PI
   const target = portrait ? Math.min(108, fov) : clamp(fov, 29, 63)
   cam.fov += (target - cam.fov) * dolly
-  const dx = portrait ? 0 : 0.196 * w,
+  const dx = portrait ? 0 : 0.225 * w,
     dy = portrait ? -0.235 * h : 0.074 * h
   cam.setViewOffset(w, h, -dx * frameIn, -dy * frameIn, w, h)
 }

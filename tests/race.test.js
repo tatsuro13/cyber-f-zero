@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Course, Race, machines, circuits, rivals, FIELD_SIZE, EDGE, LAPS, timeText } from '../src/race.js'
+import { Course, Race, machines, circuits, gridFor, FIELD_SIZE, EDGE, LAPS, timeText } from '../src/race.js'
 
 const courses = circuits.map((_, i) => new Course(i))
 const dt = 1 / 120
@@ -70,7 +70,16 @@ test('boost depletes, locks briefly and recharges', () => {
 })
 
 test('three unique rivals enter with different machines and separate starting positions', () => {
+  for (const player of machines.keys()) {
+    const bots = new Race(courses[0], player).bots
+    assert.deepEqual(
+      bots.map((b) => b.pilot),
+      gridFor(player),
+    )
+    assert.equal(new Set([player, ...bots.map((b) => b.pilot.model)]).size, 4)
+  }
   const r = new Race(courses[0], 0)
+  const rivals = gridFor(0)
   assert.equal(r.bots.length, 3)
   assert.equal(r.rank, 4)
   assert.equal(new Set(rivals.map((p) => p.name)).size, 3)
@@ -165,4 +174,17 @@ test('a second contact during cooldown keeps hulls separate without a second pen
   r.tick(dt, neutral)
   assert.ok(Math.abs(bot.x - r.x) >= 4)
   assert.ok(r.speed >= 120)
+})
+
+test('descents add speed and climbs scrub it only on the elevated courses', () => {
+  for (const track of courses) {
+    for (const sign of [-1, 1]) {
+      const race = new Race(track, 0)
+      const slopes = track.frames.map(({ f }) => sign * f.y)
+      race.distance = slopes.indexOf(Math.max(...slopes)) * track.step
+      race.speed = race.machine.speed
+      race.tick(dt, neutral)
+      assert.equal(Math.sign(race.speed - race.machine.speed), track.spec.skyway ? -sign : 0, track.spec.name)
+    }
+  }
 })

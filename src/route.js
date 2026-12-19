@@ -2,9 +2,12 @@
 // so the only thing that needs repainting at speed is the pilot's light.
 export function courseProjection(track, w, h) {
   const [cx, cz] = track.mapCenter
+  const stacked = Boolean(track.spec.skyway)
+  const pitch = 0.59
+  const rise = stacked ? 0.44 : 1
   const points = track.frames.map(({ p }) => ({
     x: p.x - cx - (p.z - cz) * 0.23,
-    y: (p.z - cz) * 0.59 - p.y,
+    y: (p.z - cz) * pitch - p.y * rise,
     altitude: p.y,
   }))
   const range = (key) => {
@@ -14,13 +17,15 @@ export function courseProjection(track, w, h) {
   const [left, right] = range('x'),
     [top, bottom] = range('y'),
     [lo, hi] = range('altitude')
-  const k = Math.min((w - 152) / (right - left), (h - 114) / (bottom - top))
+  // Include the projected shadow on the ground when fitting a high viaduct.
+  const floor = stacked ? Math.max(...points.map((p) => p.y + (p.altitude - lo) * rise)) : bottom
+  const k = Math.min((w - 152) / (right - left), (h - 114) / (floor - top))
   return {
     relief: hi - lo,
     points: points.map((p) => ({
       x: w * 0.5 + (p.x - (left + right) * 0.5) * k,
-      y: h * 0.49 + (p.y - (top + bottom) * 0.5) * k,
-      lift: 20 + (p.altitude - lo) * k,
+      y: h * 0.49 + (p.y - (top + floor) * 0.5) * k,
+      lift: 20 + (p.altitude - lo) * rise * k,
     })),
   }
 }
@@ -77,6 +82,20 @@ export function drawRoute(canvas, track) {
   stroke(road, '#f2f1ec', 16)
   ctx.translate(0, -6)
   stroke(road, '#141411', 20)
+  if (track.spec.skyway) {
+    // Paint short sections back-to-front. The light verge separates each
+    // overpass from the road underneath, even on the tightest knot.
+    const at = (i) => points[(i + points.length) % points.length]
+    const sections = []
+    for (let i = 0; i < points.length; i += 4) sections.push(i)
+    sections.sort((a, b) => at(a).lift - at(b).lift)
+    for (const i of sections) {
+      const pass = new Path2D()
+      for (let j = i - 4; j <= i + 4; j++) pass.lineTo(at(j).x, at(j).y)
+      stroke(pass, '#f1f0e9', 28)
+      stroke(pass, '#141411', 18)
+    }
+  }
   const start = points[0]
   ctx.translate(start.x, start.y)
   ctx.fillStyle = '#ff561b'

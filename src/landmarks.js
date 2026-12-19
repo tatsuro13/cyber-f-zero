@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { Batch, vector as v, offset, seeded, haloTexture, site, strut } from './geometry.js'
+import { viaduct } from './viaduct.js'
+import { wayfinding } from './sign-art.js'
 import { kotoStructures } from './koto.js'
 
 const up = v(0, 1, 0)
@@ -10,17 +12,19 @@ const steel = 0x13223a,
   red = 0xff1939
 
 function bridge(track, frame, lights, glow) {
-  for (const t of [0.183, 0.285]) {
+  const glowColor = track.spec.skyway ? track.spec.lights[0] : aqua
+  for (const t of track.spec.skyway ? [0.571, 0.697] : [0.183, 0.285]) {
     const mid = t * track.length
     const a = track.sample(mid)
     const { at, box } = site(a.p, Math.atan2(a.f.x, -a.f.z))
     for (const side of [-1, 1]) {
       const leg = (y, z = 0, dx = 0) => at(side * (25 - 0.168 * y + dx), y, z)
-      box(frame, side * 25, -24, 0, 9, 60, 14, steel)
+      const base = track.spec.skyway ? a.p.y + 31 : 60
+      box(frame, side * 25, 6 - base / 2, 0, 9, base, 14, steel)
       box(frame, side * 25, 4, 0, 9.1, 1, 14.2, white)
       strut(frame, leg(2), leg(94), 5, steel, 8)
       for (const face of [-1, 1]) {
-        strut(frame, leg(3, 4.13 * face, 1.4), leg(94, 4.13 * face, 1.4), 0.68, aqua)
+        strut(frame, leg(3, 4.13 * face, 1.4), leg(94, 4.13 * face, 1.4), 0.68, glowColor)
         strut(frame, leg(3, 4.13 * face, -1.4), leg(94, 4.13 * face, -1.4), 0.24, white)
         for (let i = 0; i < 11; i++) {
           const pillar = leg(89 - i * 3.9, face * 3)
@@ -31,15 +35,15 @@ function bridge(track, frame, lights, glow) {
           strut(lights, pillar, foot, i % 3 === 0 ? 0.34 : 0.21, i % 3 === 0 ? white : 0x60acde)
         }
       }
-      box(lights, 9.3 * side, 94.4, 0, 4.8, 1.2, 8.5, aqua)
+      box(lights, 9.3 * side, 94.4, 0, 4.8, 1.2, 8.5, glowColor)
       box(lights, 9.3 * side, 96, 0, 1.2, 1.9, 1.2, red)
       glow(at(9.3 * side, 96), 14, red)
-      glow(at(25 * side, 5), 24, aqua)
+      glow(at(25 * side, 5), 24, glowColor)
     }
     for (const h of [38, 80]) {
       const w = (25 - h * 0.168) * 2
       box(frame, 0, h, 0, w, 4, 6, ink)
-      box(lights, 0, h - 1.86, 0, w, 0.51, 6.2, aqua)
+      box(lights, 0, h - 1.86, 0, w, 0.51, 6.2, glowColor)
       box(lights, 0, h + 1.75, 0, w, 0.24, 6.2, white)
       for (let i = -3; i <= 3; i++) box(lights, i * w * 0.1, h, 0, 1.7, 0.43, 6.24, white)
     }
@@ -245,6 +249,22 @@ export function structures(track) {
     const point = (x, y) => p.clone().add(v((x * size) / 2, (y * size) / 2, 0))
     haze.face(point(-1, -1), point(1, -1), point(1, 1), point(-1, 1), col)
   }
+  if (track.spec.skyway) {
+    if (track.spec.skyway === 'harbour') {
+      bridge(track, frame, lights, glow)
+      junk(frame, lights, glow, 110, -48, -0.3, 1.52)
+    }
+    if (track.spec.skyway === 'summit') {
+      const random = seeded(934)
+      for (const s of [-1, 1]) {
+        crag(frame, random, 416 * s, 0, 65, 217)
+        crag(frame, random, 385 * s, 24 * s, 41, 173)
+        crag(frame, random, 343 * s, -268 * s, 137, 119)
+      }
+    }
+    const signs = viaduct(track, frame, lights, glow)
+    return { frame, lights, haze, signs }
+  }
   if (track.index === 0) {
     wheel(frame, lights, glow, -252, 472, -1.88)
   } else if (track.index === 1) {
@@ -257,7 +277,7 @@ export function structures(track) {
   return { frame, lights, haze }
 }
 export function landmarks(track) {
-  const { frame, lights, haze } = structures(track)
+  const { frame, lights, haze, signs } = structures(track)
   const group = new T.Group()
   group.add(
     frame.mesh(),
@@ -271,5 +291,6 @@ export function landmarks(track) {
       fog: false,
     }),
   )
+  if (signs) group.add(signs.mesh({ map: wayfinding(track.index) }))
   return group
 }

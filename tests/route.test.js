@@ -17,6 +17,10 @@ test('menu distances and elevations use the race clock and the actual course geo
     ['5.28', 58],
     ['5.89', 156],
     ['5.62', 65],
+    ['5.76', 256],
+    ['5.19', 278],
+    ['6.78', 284],
+    ['6.02', 319],
   ])
 })
 
@@ -31,4 +35,39 @@ test('route previews keep the entire lap, relief and start flag inside their can
       assert.ok(lift >= 20)
     }
   }
+})
+
+test('each new layout adds one grade-separated crossing, with clearance across the full road width', () => {
+  const counts = []
+  for (const i of circuits.keys()) {
+    if (!circuits[i].skyway) continue
+    const { frames, count } = new Course(i)
+    let crossings = 0
+    for (let a = 0; a < count; a++) {
+      const p = frames[a].p,
+        q = frames[(a + 1) % count].p
+      // Exclude neighbours on the same run of asphalt, including the lap seam.
+      for (let b = a + 24; b < Math.min(count, count + a - 24); b++) {
+        const r = frames[b].p,
+          s = frames[(b + 1) % count].p
+        const x = r.x - p.x,
+          z = r.z - p.z
+        // Both decks extend up to 16.5 units sideways, plus the sampling interval.
+        if (x * x + z * z > 39 * 39) continue
+        assert.ok(Math.abs(p.y - r.y) > 25, circuits[i].name + ' deck clearance')
+        // Intersect the two line segments in plan view, counting endpoints once.
+        const dx = q.x - p.x,
+          dz = q.z - p.z,
+          ex = s.x - r.x,
+          ez = s.z - r.z
+        const det = dx * ez - dz * ex
+        if (!det) continue
+        const t = (x * ez - z * ex) / det,
+          u = (x * dz - z * dx) / det
+        if (t >= 0 && t < 1 && u >= 0 && u < 1) crossings++
+      }
+    }
+    counts.push(crossings)
+  }
+  assert.deepEqual(counts, [1, 2, 3, 4])
 })

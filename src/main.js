@@ -48,7 +48,10 @@ const courses = circuits.map((_, i) => new Course(i))
 set('courseTotal', ' / ' + n2(courses.length))
 const choices = courses.map(({ index, spec }) => {
   const btn = document.createElement('button')
-  btn.dataset.art = index
+  const panorama = document.createElement('div')
+  panorama.className = 'panorama'
+  $('scenery').append(panorama)
+  panorama.dataset.art = btn.dataset.art = index
   btn.innerHTML = '<b>' + n2(index + 1) + '</b><span>' + spec.title + '</span>'
   btn.addEventListener('click', () => choose(index))
   $('choices').append(btn)
@@ -56,7 +59,7 @@ const choices = courses.map(({ index, spec }) => {
 })
 let route, routeStart, finishAge, lastShot
 let track,
-  model = clamp(read('model') | 0, 0, 2),
+  model = clamp(read('model') | 0, 0, machines.length - 1),
   preview,
   mode,
   world,
@@ -119,6 +122,17 @@ function drawMap(id, live = false) {
     c.stroke()
   }
   if (live) {
+    // Trace the actual next section across forks in the bird's-eye view.
+    if (track.spec.skyway) {
+      c.beginPath()
+      for (let d = 0; d <= 178; d += 6) {
+        const p = track.frames[Math.floor((race.distance + d) / track.step) % track.count].p
+        c.lineTo(x(p), y(p))
+      }
+      c.lineWidth = 10
+      c.strokeStyle = '#efff00'
+      c.stroke()
+    }
     for (const b of race.bots) dot(b.distance, '#ff3a5e', 8)
     dot(race.distance, '#efff00', 13)
   } else dot(0, '#ff5619', 12)
@@ -131,7 +145,7 @@ function choose(index) {
   $('backdrop').classList.toggle('koto', koto)
   set('location', koto ? 'JAPAN' : 'HONG KONG')
   set('tagline', koto ? '古都疾走' : '香港極速')
-  set('activeCar', machines[model].name + ' / ' + machines[model].num)
+  set('activeCar', machines[model].name + ' / ' + machines[model].code)
   document.querySelector('h1').setAttribute('aria-label', 'NEON RUSH ' + $('tagline').textContent)
   set('course', track.spec.title)
   set('number', n2(track.index + 1))
@@ -139,7 +153,7 @@ function choose(index) {
   set('record', record ? timeText(record) : '--:--.---')
   drawMap('preview')
   if (mode !== 'courses') return
-  $('scenery').dataset.selection = track.index
+  Array.from($('scenery').children).forEach((scene, i) => scene.classList.toggle('active', i === track.index))
   $('difficulty').dataset.level = track.spec.difficulty
   choices.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === track.index)))
   set('courseId', 'COURSE ' + n2(track.index + 1))
@@ -212,8 +226,9 @@ function garageCar(idx) {
   world.preview(preview)
   set('vehicle', m.name)
   set('modelIndex', 'MODEL ' + n2(preview + 1) + ' / ' + n2(machines.length))
-  set('carNumber', 'NR–' + m.num)
+  set('carNumber', m.make + ' / ' + m.code)
   set('type', m.desc)
+  set('make', m.make + '  /  ' + (m.code === 'R34' ? 'GT-R ' : '') + m.code)
   $('stats').replaceChildren()
   for (const [label, value] of [
     ['最高速度', 72 + (m.speed - 148) * 1.8],
@@ -256,7 +271,7 @@ function finishRace() {
   const { record, winner, suffix, bestLap } = results(race, read(key))
   if (record) write(key, race.time)
   set('resultCourse', track.spec.name)
-  set('resultCraft', machines[model].name + '  /  ' + machines[model].num)
+  set('resultCraft', machines[model].name + '  /  ' + machines[model].code)
   set('resultRank', race.rank)
   set('ordinal', suffix)
   set('finishHeading', winner ? 'WINNER' : 'PLACE')
@@ -432,6 +447,41 @@ $('courses').addEventListener('pointerup', (e) => {
     sound.cue('click')
   }
 })
+// Rotate the model on the open side of the turntable, without stealing
+// pointer events from the controls or the selection sheet.
+const turntable = $('turntable')
+let drag
+function rotateCar(angle) {
+  world.manualPreview = true
+  world.display.rotation.y = angle
+}
+turntable.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary || e.button !== 0) return
+  e.preventDefault()
+  turntable.setPointerCapture(e.pointerId)
+  drag = { x: e.clientX, angle: world.display.rotation.y, moved: false }
+})
+turntable.addEventListener('pointermove', (e) => {
+  if (!drag || !turntable.hasPointerCapture(e.pointerId)) return
+  const dx = e.clientX - drag.x
+  if (Math.abs(dx) > 3) drag.moved = true
+  if (drag.moved) rotateCar(drag.angle + (dx * Math.PI * 2) / Math.min(width, 800))
+})
+turntable.addEventListener('pointerup', (e) => {
+  if (drag && !drag.moved && turntable.hasPointerCapture(e.pointerId)) rotateCar(drag.angle + Math.PI / 2)
+})
+turntable.addEventListener('lostpointercapture', () => {
+  drag = null
+})
+turntable.addEventListener('click', (e) => {
+  if (e.detail === 0) rotateCar(world.display.rotation.y + Math.PI / 2)
+})
+turntable.addEventListener('keydown', (e) => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.code)) return
+  e.stopPropagation()
+  e.preventDefault()
+  rotateCar(world.display.rotation.y + ((e.code === 'ArrowLeft' ? -1 : 1) * Math.PI) / 12)
+})
 listen('garageButton', () => {
   if (!init3D()) return
   switchTo('garage')
@@ -559,7 +609,7 @@ function nameplates() {
     const gap = mod(bot.distance - race.distance + 3, track.length) - 3
     if (gap < 1 || gap > 68 || !world.bots[i].visible) continue
     const p = world.bots[i].position.clone()
-    p.y += 1.65
+    p.y += 2.76
     p.project(world.camera)
     const x = Math.round(((p.x + 1) * width) / 2)
     const y = Math.round(((1 - p.y) * height) / 2) - 6
@@ -663,7 +713,7 @@ function frame(ms) {
     if (!reduced) effects()
     if (!reduced && mode === 'courses')
       traceRoute($('trace'), route.points, ((now - routeStart) * 475) / track.length)
-  } else if (mode === 'garage') world.renderPreview(now)
+  } else if (mode === 'garage') world.renderPreview(dt, reduced)
   else if (mode === 'finish') {
     finishAge += dt
     renderFinish(dt)
@@ -699,7 +749,10 @@ toMenu()
 function openLinkedCourseMenu() {
   if (!['home', 'courses'].includes(mode) || $('modal').open) return
   if (location.hash === '#courses') openCourses()
-  if (location.hash === '#koto') openCourses(circuits.findIndex((spec) => spec.name === 'KOTO'))
+  const index = circuits.findIndex(
+    ({ name }) => '#' + name.toLowerCase().replaceAll(' ', '-') === location.hash,
+  )
+  if (index >= 0) openCourses(index)
 }
 openLinkedCourseMenu()
 addEventListener('hashchange', openLinkedCourseMenu)

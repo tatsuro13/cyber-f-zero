@@ -91,15 +91,23 @@ export class Shutter {
       .project(camera)
       .multiplyScalar(0.5)
       .addScalar(0.5)
-    this.hull.copy(craft.position).project(camera).multiplyScalar(0.5).addScalar(0.5)
+    this.hull
+      .copy(craft.position)
+      .addScaledVector(frame.up, 1.14)
+      .project(camera)
+      .multiplyScalar(0.5)
+      .addScalar(0.5)
     const masks = u.rivals.value
     let count = 0
     for (const [i, bot] of bots.entries()) {
       if (!bot.visible) continue
-      const p = this.projected.copy(bot.position).applyMatrix4(camera.matrixWorldInverse)
+      const p = this.projected
+        .copy(bot.position)
+        .addScaledVector(frame.up, 1.12)
+        .applyMatrix4(camera.matrixWorldInverse)
       const depth = -p.z
       if (depth > 35 || depth <= 0) continue
-      const radius = (1.55 * camera.projectionMatrix.elements[5] * bot.scale.x) / depth
+      const radius = (0.89 * camera.projectionMatrix.elements[5] * bot.scale.x) / depth
       p.applyMatrix4(camera.projectionMatrix).multiplyScalar(0.5).addScalar(0.5)
       if (Math.abs(p.x - 0.5) > 0.5 + radius / camera.aspect) continue
       const blur = Math.min(0.68, Math.abs(race.bots[i].speed - race.speed) / 180)
